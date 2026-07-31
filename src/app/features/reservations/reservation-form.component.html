@@ -1,0 +1,143 @@
+<div class="mb-6 flex items-center gap-2">
+  <a routerLink="/spaces" class="text-slate-400 hover:text-slate-600">
+    <mat-icon>arrow_back</mat-icon>
+  </a>
+  <h1 class="text-2xl font-semibold text-slate-800">Nueva reserva</h1>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="bg-white border border-slate-200 rounded-xl p-6 max-w-2xl">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="sm:col-span-2">
+      <label for="spaceId" class="block text-sm font-medium text-slate-700 mb-1">Espacio</label>
+      <select
+        id="spaceId"
+        formControlName="spaceId"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+      >
+        <option [ngValue]="null" disabled>Selecciona un espacio</option>
+        @for (space of spaces(); track space.id) {
+          <option [ngValue]="space.id" [disabled]="space.status === 'maintenance'">
+            {{ space.name }} · {{ typeLabels[space.type] }}{{ space.status === 'maintenance' ? ' (en mantenimiento)' : '' }}
+          </option>
+        }
+      </select>
+      @if (selectedSpace(); as space) {
+        <p class="text-xs text-slate-500 mt-1">
+          Capacidad máxima: {{ space.capacity }} personas · {{ space.pricePerHour | currency: 'USD':'symbol':'1.0-0' }}/hora
+        </p>
+      }
+      @if (isInvalid('spaceId')) {
+        <p class="text-xs text-rose-600 mt-1">Debes seleccionar un espacio.</p>
+      }
+    </div>
+
+    <div>
+      <label for="date" class="block text-sm font-medium text-slate-700 mb-1">Fecha</label>
+      <input
+        id="date"
+        type="date"
+        formControlName="date"
+        [min]="today"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+      />
+      @if (isInvalid('date')) {
+        <p class="text-xs text-rose-600 mt-1">La fecha es obligatoria.</p>
+      }
+    </div>
+
+    <div>
+      <label for="attendeesCount" class="block text-sm font-medium text-slate-700 mb-1">Número de asistentes</label>
+      <input
+        id="attendeesCount"
+        type="number"
+        min="1"
+        formControlName="attendeesCount"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+      />
+      @if (isInvalid('attendeesCount')) {
+        <p class="text-xs text-rose-600 mt-1">Indica cuántas personas asistirán (mínimo 1).</p>
+      }
+    </div>
+
+    <div>
+      <label for="startTime" class="block text-sm font-medium text-slate-700 mb-1">Hora de inicio</label>
+      <input
+        id="startTime"
+        type="time"
+        formControlName="startTime"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+      />
+      @if (isInvalid('startTime')) {
+        <p class="text-xs text-rose-600 mt-1">La hora de inicio es obligatoria.</p>
+      }
+    </div>
+
+    <div>
+      <label for="endTime" class="block text-sm font-medium text-slate-700 mb-1">Hora de fin</label>
+      <input
+        id="endTime"
+        type="time"
+        formControlName="endTime"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+      />
+      @if (isInvalid('endTime')) {
+        <p class="text-xs text-rose-600 mt-1">La hora de fin es obligatoria.</p>
+      }
+    </div>
+
+    <div class="sm:col-span-2">
+      <label for="requesterName" class="block text-sm font-medium text-slate-700 mb-1">Nombre del solicitante</label>
+      <input
+        id="requesterName"
+        type="text"
+        formControlName="requesterName"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+      />
+      @if (isInvalid('requesterName')) {
+        <p class="text-xs text-rose-600 mt-1">Escribe el nombre de quien solicita la reserva.</p>
+      }
+    </div>
+
+    <div class="sm:col-span-2">
+      <label for="purpose" class="block text-sm font-medium text-slate-700 mb-1">Propósito</label>
+      <select
+        id="purpose"
+        formControlName="purpose"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+      >
+        <option [ngValue]="null" disabled>Selecciona un propósito</option>
+        @for (purpose of purposeOptions; track purpose) {
+          <option [ngValue]="purpose">{{ purposeLabels[purpose] }}</option>
+        }
+      </select>
+      @if (isInvalid('purpose')) {
+        <p class="text-xs text-rose-600 mt-1">Debes indicar el propósito de la reserva.</p>
+      }
+    </div>
+  </div>
+
+  @if (groupErrorMessages.length > 0) {
+    <div class="mt-4 rounded-md bg-rose-50 border border-rose-200 px-4 py-3">
+      <ul class="text-sm text-rose-700 list-disc list-inside space-y-0.5">
+        @for (message of groupErrorMessages; track message) {
+          <li>{{ message }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  <div class="mt-6 flex gap-3">
+    <button
+      type="submit"
+      class="rounded-md bg-brand-600 text-white text-sm font-medium px-4 py-2 hover:bg-brand-700 transition-colors"
+    >
+      Crear reserva
+    </button>
+    <a
+      routerLink="/reservations"
+      class="rounded-md border border-slate-200 text-slate-600 text-sm font-medium px-4 py-2 hover:bg-slate-50 transition-colors"
+    >
+      Cancelar
+    </a>
+  </div>
+</form>

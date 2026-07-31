@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { ToastContainerComponent } from './shared/ui/toast-container.component';
 
 interface NavLink {
   path: string;
@@ -11,7 +12,7 @@ interface NavLink {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, ToastContainerComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {

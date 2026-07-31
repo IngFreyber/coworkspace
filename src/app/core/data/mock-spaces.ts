@@ -44,6 +44,6 @@ export const MOCK_SPACES: Space[] = [
     capacity: 8,
     pricePerHour: 35,
     features: ['wifi', 'projector', 'whiteboard'],
-    status: 'available',
+    status: 'occupied',
   },
 ];
