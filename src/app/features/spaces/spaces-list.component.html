@@ -1,0 +1,61 @@
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold text-slate-800">Espacios</h1>
+  <p class="text-sm text-slate-500 mt-1">Elige un espacio para reservarlo o revisar su disponibilidad.</p>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  @for (space of spaces(); track space.id) {
+    <article class="bg-white border border-slate-200 rounded-xl p-5 flex flex-col gap-4 hover:shadow-md transition-shadow">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="font-semibold text-slate-800">{{ space.name }}</h2>
+          <p class="text-sm text-slate-500">{{ typeLabels[space.type] }}</p>
+        </div>
+        <app-badge [tone]="statusTone[space.status]">{{ statusLabels[space.status] }}</app-badge>
+      </div>
+
+      <div class="flex items-center gap-4 text-sm text-slate-600">
+        <span class="flex items-center gap-1">
+          <mat-icon class="!w-[18px] !h-[18px] !text-[18px] text-slate-400">group</mat-icon>
+          Hasta {{ space.capacity }} personas
+        </span>
+        <span class="flex items-center gap-1">
+          <mat-icon class="!w-[18px] !h-[18px] !text-[18px] text-slate-400">attach_money</mat-icon>
+          {{ space.pricePerHour | currency: 'USD':'symbol':'1.0-0' }}/hora
+        </span>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        @for (feature of space.features; track feature) {
+          <span class="inline-flex items-center gap-1 text-xs text-slate-500 bg-slate-50 rounded-md px-2 py-1">
+            <mat-icon class="!w-[14px] !h-[14px] !text-[14px]">{{ featureIcons[feature] }}</mat-icon>
+            {{ featureLabels[feature] }}
+          </span>
+        }
+      </div>
+
+      <div class="mt-auto flex gap-2 pt-2">
+        <a
+          [routerLink]="['/reservations/new']"
+          [queryParams]="{ spaceId: space.id }"
+          class="flex-1 text-center text-sm font-medium rounded-md px-3 py-2 transition-colors"
+          [class]="
+            space.status === 'maintenance'
+              ? 'bg-slate-100 text-slate-400 pointer-events-none'
+              : 'bg-brand-600 text-white hover:bg-brand-700'
+          "
+          [attr.aria-disabled]="space.status === 'maintenance'"
+        >
+          Reservar
+        </a>
+        <a
+          [routerLink]="['/calendar']"
+          [queryParams]="{ spaceId: space.id }"
+          class="flex-1 text-center text-sm font-medium rounded-md px-3 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+        >
+          Ver calendario
+        </a>
+      </div>
+    </article>
+  }
+</div>
