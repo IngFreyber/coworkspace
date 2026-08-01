@@ -1,5 +1,7 @@
 import {
+  addDays,
   combineDateAndTime,
+  datesInRange,
   durationInMinutes,
   hoursBetween,
   minutesToTime,
@@ -50,5 +52,43 @@ describe('combineDateAndTime + hoursBetween', () => {
     const start = combineDateAndTime('2026-07-31', '10:00');
     const end = combineDateAndTime('2026-08-01', '10:00');
     expect(hoursBetween(start, end)).toBe(24);
+  });
+});
+
+describe('datesInRange', () => {
+  it('returns every date between two dates, inclusive', () => {
+    expect(datesInRange('2026-06-15', '2026-06-18')).toEqual([
+      '2026-06-15',
+      '2026-06-16',
+      '2026-06-17',
+      '2026-06-18',
+    ]);
+  });
+
+  it('returns a single date when the range starts and ends the same day', () => {
+    expect(datesInRange('2026-06-15', '2026-06-15')).toEqual(['2026-06-15']);
+  });
+
+  it('crosses a month boundary correctly', () => {
+    expect(datesInRange('2026-06-29', '2026-07-02')).toEqual([
+      '2026-06-29',
+      '2026-06-30',
+      '2026-07-01',
+      '2026-07-02',
+    ]);
+  });
+});
+
+describe('addDays', () => {
+  it('adds days within the same month', () => {
+    expect(addDays('2026-06-15', 3)).toBe('2026-06-18');
+  });
+
+  it('crosses a month boundary', () => {
+    expect(addDays('2026-06-29', 3)).toBe('2026-07-02');
+  });
+
+  it('supports negative offsets', () => {
+    expect(addDays('2026-06-15', -1)).toBe('2026-06-14');
   });
 });

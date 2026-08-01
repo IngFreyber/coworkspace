@@ -8,6 +8,7 @@ import { RESERVATION_PURPOSE_LABELS, ReservationPurpose } from '../../core/model
 import { SPACE_TYPE_LABELS } from '../../core/models/space.model';
 import { NotificationService } from '../../core/services/notification.service';
 import { ReservationRulesService } from '../../core/rules/reservation-rules.service';
+import { todayIso } from '../../core/utils/date-time.util';
 import { ReservationStore } from '../../core/state/reservation.store';
 import { SpaceStore } from '../../core/state/space.store';
 import {
@@ -36,7 +37,7 @@ export class ReservationFormComponent {
   readonly typeLabels = SPACE_TYPE_LABELS;
   readonly purposeLabels = RESERVATION_PURPOSE_LABELS;
   readonly purposeOptions: ReservationPurpose[] = ['meeting', 'individual-work', 'training', 'event'];
-  readonly today = new Date().toISOString().slice(0, 10);
+  readonly today = todayIso();
 
   readonly form = this.fb.group(
     {

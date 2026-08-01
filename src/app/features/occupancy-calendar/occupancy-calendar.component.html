@@ -1,0 +1,123 @@
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold text-slate-800">Calendario de ocupación</h1>
+  <p class="text-sm text-slate-500 mt-1">Consulta los horarios ocupados y disponibles de un espacio.</p>
+</div>
+
+<div class="bg-white border border-slate-200 rounded-xl p-4 mb-4 flex flex-wrap gap-4 items-end">
+  <div>
+    <label for="calendar-space" class="block text-sm font-medium text-slate-700 mb-1">Espacio</label>
+    <select
+      id="calendar-space"
+      [value]="spaceId()"
+      (change)="onSpaceChange($event)"
+      class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+    >
+      @for (space of spaces(); track space.id) {
+        <option [value]="space.id">{{ space.name }}</option>
+      }
+    </select>
+  </div>
+
+  <div>
+    <label for="calendar-from" class="block text-sm font-medium text-slate-700 mb-1">Desde</label>
+    <input
+      id="calendar-from"
+      type="date"
+      [value]="dateFrom()"
+      (change)="onDateFromChange($event)"
+      class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+    />
+  </div>
+
+  <div>
+    <label for="calendar-to" class="block text-sm font-medium text-slate-700 mb-1">Hasta</label>
+    <input
+      id="calendar-to"
+      type="date"
+      [value]="dateTo()"
+      (change)="onDateToChange($event)"
+      class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+    />
+  </div>
+</div>
+
+@if (!rangeIsValid()) {
+  <p class="text-sm text-rose-600 mb-4">La fecha "hasta" no puede ser anterior a la fecha "desde".</p>
+} @else {
+  <div class="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+    <table class="min-w-full text-sm border-collapse">
+      <thead>
+        <tr>
+          <th class="sticky left-0 bg-white px-3 py-2 text-left text-xs font-medium text-slate-500 border-b border-r border-slate-200">
+            Hora
+          </th>
+          @for (day of days(); track day) {
+            <th class="px-3 py-2 text-center text-xs font-medium text-slate-600 border-b border-slate-200 whitespace-nowrap">
+              {{ day | date: 'EEE d MMM' : 'UTC' }}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (hour of hours; track hour) {
+          <tr>
+            <td class="sticky left-0 bg-white px-3 py-2 text-xs text-slate-500 border-r border-b border-slate-200 whitespace-nowrap">
+              {{ hour }}
+            </td>
+            @for (day of days(); track day) {
+              <td class="border-b border-slate-100 p-1 text-center min-w-[92px]">
+                @if (slotFor(day, hour); as slot) {
+                  <button
+                    type="button"
+                    (click)="selectSlot(slot)"
+                    class="w-full rounded px-2 py-1.5 text-xs font-medium transition-colors"
+                    [class]="
+                      slot.status === 'completed'
+                        ? 'bg-slate-200 text-slate-600 hover:bg-slate-300'
+                        : 'bg-brand-100 text-brand-700 hover:bg-brand-200'
+                    "
+                  >
+                    Ocupado
+                  </button>
+                } @else {
+                  <span class="block text-xs text-emerald-600">Libre</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (selectedReservation(); as reservation) {
+  <div class="mt-4 bg-white border border-slate-200 rounded-xl p-5 max-w-md">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-semibold text-slate-800">Detalle de la reserva</h2>
+      <button type="button" (click)="closeDetail()" class="text-slate-400 hover:text-slate-600" aria-label="Cerrar">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <dl class="text-sm space-y-2">
+      <div class="flex justify-between gap-4">
+        <dt class="text-slate-500">Solicitante</dt>
+        <dd class="text-slate-800 font-medium">{{ reservation.requesterName }}</dd>
+      </div>
+      <div class="flex justify-between gap-4">
+        <dt class="text-slate-500">Propósito</dt>
+        <dd class="text-slate-800 font-medium">{{ purposeLabels[reservation.purpose] }}</dd>
+      </div>
+      <div class="flex justify-between gap-4">
+        <dt class="text-slate-500">Horario</dt>
+        <dd class="text-slate-800 font-medium">{{ reservation.startTime }} - {{ reservation.endTime }}</dd>
+      </div>
+      <div class="flex justify-between gap-4 items-center">
+        <dt class="text-slate-500">Estado</dt>
+        <dd>
+          <app-badge [tone]="statusTone[reservation.status]">{{ statusLabels[reservation.status] }}</app-badge>
+        </dd>
+      </div>
+    </dl>
+  </div>
+}
