@@ -1,0 +1,80 @@
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold text-slate-800">Reporte de ocupación</h1>
+  <p class="text-sm text-slate-500 mt-1">Analiza el uso de un espacio en un rango de fechas.</p>
+</div>
+
+<div class="bg-white border border-slate-200 rounded-xl p-4 mb-4 flex flex-wrap items-end gap-4">
+  <div>
+    <label for="report-space" class="block text-sm font-medium text-slate-700 mb-1">Espacio</label>
+    <select
+      id="report-space"
+      [value]="spaceId()"
+      (change)="onSpaceChange($event)"
+      class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+    >
+      @for (space of spaces(); track space.id) {
+        <option [value]="space.id">{{ space.name }}</option>
+      }
+    </select>
+  </div>
+
+  <div>
+    <label for="report-from" class="block text-sm font-medium text-slate-700 mb-1">Desde</label>
+    <input
+      id="report-from"
+      type="date"
+      [value]="dateFrom()"
+      (change)="onDateFromChange($event)"
+      class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+    />
+  </div>
+
+  <div>
+    <label for="report-to" class="block text-sm font-medium text-slate-700 mb-1">Hasta</label>
+    <input
+      id="report-to"
+      type="date"
+      [value]="dateTo()"
+      (change)="onDateToChange($event)"
+      class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+    />
+  </div>
+</div>
+
+@if (!rangeIsValid()) {
+  <p class="text-sm text-rose-600">La fecha "hasta" no puede ser anterior a la fecha "desde".</p>
+} @else {
+  @if (report(); as report) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-xs font-medium text-slate-500">Total de reservas</p>
+        <p class="text-2xl font-semibold text-slate-800 mt-1">{{ report.totalReservations }}</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-xs font-medium text-slate-500">Horas totales reservadas</p>
+        <p class="text-2xl font-semibold text-slate-800 mt-1">{{ report.totalReservedHours | number: '1.0-1' }} h</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-xs font-medium text-slate-500">Porcentaje de ocupación</p>
+        <p class="text-2xl font-semibold text-slate-800 mt-1">{{ report.occupancyPercentage | number: '1.0-1' }}%</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-xs font-medium text-slate-500">Cancelaciones con penalización</p>
+        <p class="text-2xl font-semibold text-slate-800 mt-1">{{ report.penalizedCancellations }}</p>
+      </div>
+    </div>
+
+    @if (topSpace(); as top) {
+      <div class="bg-white border border-slate-200 rounded-xl p-5 max-w-md">
+        <p class="text-xs font-medium text-slate-500">Espacio con mayor ocupación en el período</p>
+        <p class="text-lg font-semibold text-slate-800 mt-1">
+          {{ top.spaceName }}
+          <span class="text-sm font-normal text-slate-500">({{ top.occupancyPercentage | number: '1.0-1' }}%)</span>
+        </p>
+        @if (top.spaceName === selectedSpaceName()) {
+          <p class="text-xs text-emerald-600 mt-1">Es el espacio seleccionado.</p>
+        }
+      </div>
+    }
+  }
+}

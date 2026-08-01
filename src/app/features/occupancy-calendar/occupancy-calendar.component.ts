@@ -4,13 +4,17 @@ import { ActivatedRoute } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { BadgeComponent } from '../../shared/ui/badge.component';
 import { RESERVATION_STATUS_TONE } from '../../shared/ui/status-tones';
-import { RESERVATION_STATUS_LABELS, RESERVATION_PURPOSE_LABELS, Reservation } from '../../core/models/reservation.model';
+import {
+  OCCUPYING_RESERVATION_STATUSES,
+  RESERVATION_PURPOSE_LABELS,
+  RESERVATION_STATUS_LABELS,
+  Reservation,
+} from '../../core/models/reservation.model';
 import { ReservationStore } from '../../core/state/reservation.store';
 import { SpaceStore } from '../../core/state/space.store';
 import { addDays, datesInRange, todayIso } from '../../core/utils/date-time.util';
 
 const HOURS: string[] = Array.from({ length: 12 }, (_, i) => `${String(8 + i).padStart(2, '0')}:00`);
-const OCCUPIED_STATUSES: Reservation['status'][] = ['confirmed', 'completed'];
 
 @Component({
   selector: 'app-occupancy-calendar',
@@ -45,7 +49,7 @@ export class OccupancyCalendarComponent {
     }
     return this.reservationStore
       .getBySpaceAndDateRange(spaceId, this.dateFrom(), this.dateTo())
-      .filter((r) => OCCUPIED_STATUSES.includes(r.status));
+      .filter((r) => OCCUPYING_RESERVATION_STATUSES.includes(r.status));
   });
 
   onSpaceChange(event: Event): void {

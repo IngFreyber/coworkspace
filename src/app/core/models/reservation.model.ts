@@ -29,3 +29,6 @@ export interface Reservation {
 }
 
 export type ReservationDraft = Omit<Reservation, 'id' | 'status'>;
+
+// Estados que representan una ocupación real del espacio (a diferencia de una cancelación, que la libera).
+export const OCCUPYING_RESERVATION_STATUSES: ReservationStatus[] = ['confirmed', 'completed'];
