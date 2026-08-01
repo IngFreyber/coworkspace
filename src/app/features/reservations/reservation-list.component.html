@@ -1,0 +1,135 @@
+<div class="mb-6 flex items-center justify-between flex-wrap gap-3">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-800">Reservas</h1>
+    <p class="text-sm text-slate-500 mt-1">Consulta, cancela o completa las reservas registradas.</p>
+  </div>
+  <a
+    routerLink="/reservations/new"
+    class="rounded-md bg-brand-600 text-white text-sm font-medium px-4 py-2 hover:bg-brand-700 transition-colors"
+  >
+    Nueva reserva
+  </a>
+</div>
+
+<div class="bg-white border border-slate-200 rounded-xl p-4 mb-4 flex flex-wrap items-end gap-4">
+  <div>
+    <label for="filter-date" class="block text-sm font-medium text-slate-700 mb-1">Fecha</label>
+    <input
+      id="filter-date"
+      type="date"
+      [value]="dateFilter()"
+      (change)="onDateFilterChange($event)"
+      class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+    />
+  </div>
+
+  <div>
+    <label for="filter-space" class="block text-sm font-medium text-slate-700 mb-1">Espacio</label>
+    <select
+      id="filter-space"
+      [value]="spaceFilter()"
+      (change)="onSpaceFilterChange($event)"
+      class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+    >
+      <option value="all">Todos los espacios</option>
+      @for (space of spaces(); track space.id) {
+        <option [value]="space.id">{{ space.name }}</option>
+      }
+    </select>
+  </div>
+
+  <div>
+    <label for="filter-status" class="block text-sm font-medium text-slate-700 mb-1">Estado</label>
+    <select
+      id="filter-status"
+      [value]="statusFilter()"
+      (change)="onStatusFilterChange($event)"
+      class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+    >
+      <option value="all">Todos los estados</option>
+      @for (status of statusOptions; track status) {
+        <option [value]="status">{{ statusLabels[status] }}</option>
+      }
+    </select>
+  </div>
+
+  <button
+    type="button"
+    (click)="clearFilters()"
+    class="text-sm font-medium text-slate-500 hover:text-slate-700 px-2 py-2"
+  >
+    Limpiar filtros
+  </button>
+</div>
+
+<div class="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+  <table class="min-w-full text-sm">
+    <thead>
+      <tr class="text-left text-xs font-medium text-slate-500 border-b border-slate-200">
+        <th class="px-4 py-3">Espacio</th>
+        <th class="px-4 py-3">Fecha</th>
+        <th class="px-4 py-3">Horario</th>
+        <th class="px-4 py-3">Solicitante</th>
+        <th class="px-4 py-3">Propósito</th>
+        <th class="px-4 py-3">Estado</th>
+        <th class="px-4 py-3">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (reservation of filteredReservations(); track reservation.id) {
+        <tr class="border-b border-slate-100 last:border-b-0">
+          <td class="px-4 py-3 font-medium text-slate-800 whitespace-nowrap">{{ spaceName(reservation.spaceId) }}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">{{ reservation.date | date: 'd MMM y' : 'UTC' }}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">{{ reservation.startTime }} - {{ reservation.endTime }}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">{{ reservation.requesterName }}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">{{ purposeLabels[reservation.purpose] }}</td>
+          <td class="px-4 py-3">
+            <app-badge [tone]="statusTone[reservation.status]">{{ statusLabels[reservation.status] }}</app-badge>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            @if (reservation.status === 'confirmed') {
+              @if (confirmingCancelId() === reservation.id) {
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-slate-500">
+                    {{ willApplyPenalty(reservation.id) ? 'Se aplicará penalización.' : '¿Confirmar?' }}
+                  </span>
+                  <button type="button" (click)="confirmCancel(reservation.id)" class="font-medium text-rose-600 hover:underline">
+                    Sí, cancelar
+                  </button>
+                  <button type="button" (click)="dismissCancelConfirmation()" class="font-medium text-slate-500 hover:underline">
+                    No
+                  </button>
+                </div>
+              } @else {
+                <div class="flex items-center gap-3">
+                  <button
+                    type="button"
+                    (click)="markAsCompleted(reservation.id)"
+                    class="text-xs font-medium text-slate-600 hover:text-slate-800"
+                  >
+                    Completar
+                  </button>
+                  <button
+                    type="button"
+                    (click)="askCancelConfirmation(reservation.id)"
+                    class="text-xs font-medium text-rose-600 hover:text-rose-800"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              }
+            } @else {
+              <span class="text-xs text-slate-400">—</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="px-4 py-8 text-center text-sm text-slate-500">
+            No hay reservas que coincidan con los filtros seleccionados.
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
