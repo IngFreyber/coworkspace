@@ -28,6 +28,17 @@ export function durationValidator(rules: ReservationRulesService): ValidatorFn {
   };
 }
 
+export function notInThePastValidator(rules: ReservationRulesService): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null => {
+    const date = group.get('date')?.value;
+    const startTime = group.get('startTime')?.value;
+    if (!date || !startTime) {
+      return null;
+    }
+    return rules.isInTheFuture(date, startTime) ? null : { pastDatetime: true };
+  };
+}
+
 export function capacityValidator(rules: ReservationRulesService, spaceStore: SpaceStore): ValidatorFn {
   return (group: AbstractControl): ValidationErrors | null => {
     const spaceId = group.get('spaceId')?.value;

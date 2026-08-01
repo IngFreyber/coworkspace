@@ -52,15 +52,18 @@ describe('ReportService', () => {
     });
 
     it('sums hours across multiple reservations in the range', () => {
-      reservationStore.create({
-        spaceId: 1,
-        date: '2026-06-16',
-        startTime: '09:00',
-        endTime: '11:00',
-        requesterName: 'Otro usuario',
-        purpose: 'meeting',
-        attendeesCount: 2,
-      });
+      reservationStore.create(
+        {
+          spaceId: 1,
+          date: '2026-06-16',
+          startTime: '09:00',
+          endTime: '11:00',
+          requesterName: 'Otro usuario',
+          purpose: 'meeting',
+          attendeesCount: 2,
+        },
+        new Date('2026-06-15T08:00:00')
+      );
 
       const report = reportService.buildReport(1, '2026-06-15', '2026-06-16');
 

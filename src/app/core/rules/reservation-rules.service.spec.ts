@@ -141,4 +141,24 @@ describe('ReservationRulesService', () => {
       expect(rules.isWithinCapacity(7, space)).toBe(false);
     });
   });
+
+  describe('isInTheFuture · no permitir reservar un horario ya transcurrido', () => {
+    const now = new Date('2026-06-15T12:00:00');
+
+    it('acepta una fecha futura sin importar la hora', () => {
+      expect(rules.isInTheFuture('2026-06-16', '00:00', now)).toBe(true);
+    });
+
+    it('acepta hoy con una hora posterior a la actual', () => {
+      expect(rules.isInTheFuture('2026-06-15', '13:00', now)).toBe(true);
+    });
+
+    it('rechaza hoy con una hora anterior a la actual', () => {
+      expect(rules.isInTheFuture('2026-06-15', '08:00', now)).toBe(false);
+    });
+
+    it('rechaza una fecha anterior a hoy', () => {
+      expect(rules.isInTheFuture('2026-06-14', '23:00', now)).toBe(false);
+    });
+  });
 });

@@ -6,6 +6,7 @@ import {
   businessHoursValidator,
   capacityValidator,
   durationValidator,
+  notInThePastValidator,
   overbookingValidator,
 } from './reservation-form.validators';
 
@@ -52,6 +53,35 @@ describe('durationValidator', () => {
 
   it('fails when the duration is over 6 hours', () => {
     expect(validator(buildGroup({ startTime: '08:00', endTime: '15:00' }))).toEqual({ duration: true });
+  });
+});
+
+describe('notInThePastValidator', () => {
+  const validator = notInThePastValidator(new ReservationRulesService());
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-06-15T12:00:00'));
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('passes for a future date', () => {
+    expect(validator(buildGroup({ date: '2026-06-16', startTime: '09:00' }))).toBeNull();
+  });
+
+  it('passes for today with a time later than now', () => {
+    expect(validator(buildGroup({ date: '2026-06-15', startTime: '13:00' }))).toBeNull();
+  });
+
+  it('fails for today with a time earlier than now', () => {
+    expect(validator(buildGroup({ date: '2026-06-15', startTime: '08:00' }))).toEqual({ pastDatetime: true });
+  });
+
+  it('fails for a date in the past', () => {
+    expect(validator(buildGroup({ date: '2026-06-14', startTime: '23:00' }))).toEqual({ pastDatetime: true });
   });
 });
 

@@ -15,6 +15,7 @@ import {
   businessHoursValidator,
   capacityValidator,
   durationValidator,
+  notInThePastValidator,
   overbookingValidator,
 } from '../../shared/forms/reservation-form.validators';
 
@@ -51,6 +52,7 @@ export class ReservationFormComponent {
     },
     {
       validators: [
+        notInThePastValidator(this.rules),
         businessHoursValidator(this.rules),
         durationValidator(this.rules),
         capacityValidator(this.rules, this.spaceStore),
@@ -87,6 +89,9 @@ export class ReservationFormComponent {
     }
 
     const messages: string[] = [];
+    if (errors['pastDatetime']) {
+      messages.push('No puedes crear una reserva para un horario que ya pasó.');
+    }
     if (errors['businessHours']) {
       messages.push('El horario debe estar completamente entre las 08:00 y las 20:00.');
     }

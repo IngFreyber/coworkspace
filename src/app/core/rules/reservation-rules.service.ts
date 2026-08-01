@@ -27,6 +27,12 @@ export class ReservationRulesService {
     return attendeesCount <= space.capacity;
   }
 
+  // No es una de las RN numeradas del enunciado, pero sin esto se puede "confirmar" una reserva
+  // para un horario que ya pasó.
+  isInTheFuture(date: string, startTime: string, now: Date = new Date()): boolean {
+    return combineDateAndTime(date, startTime) >= now;
+  }
+
   // RN-01: solo las reservas "Confirmada" del mismo espacio y fecha compiten por el horario
   hasOverbookingConflict(
     existingReservations: Reservation[],

@@ -33,6 +33,30 @@ describe('ReservationFormComponent', () => {
     expect(fixture.componentInstance.form.invalid).toBe(true);
   });
 
+  it('flags a reservation scheduled today for a time that already passed', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date('2026-08-10T14:00:00'));
+
+    const fixture = createFixture();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.today).toBe('2026-08-10');
+
+    fixture.componentInstance.form.setValue({
+      spaceId: 4,
+      date: '2026-08-10',
+      startTime: '08:00',
+      endTime: '10:00',
+      requesterName: 'Test User',
+      purpose: 'individual-work',
+      attendeesCount: 1,
+    });
+
+    expect(fixture.componentInstance.form.errors?.['pastDatetime']).toBe(true);
+
+    jest.useRealTimers();
+  });
+
   it('flags a reservation outside business hours', () => {
     const fixture = createFixture();
     fixture.detectChanges();

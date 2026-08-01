@@ -16,6 +16,9 @@ function buildDraft(overrides: Partial<ReservationDraft> = {}): ReservationDraft
   };
 }
 
+// Anterior a todas las fechas usadas en los drafts de estos tests, para que "isInTheFuture" no interfiera.
+const NOW = new Date('2026-06-15T08:00:00');
+
 describe('ReservationStore', () => {
   let store: ReservationStore;
 
@@ -37,7 +40,7 @@ describe('ReservationStore', () => {
 
   describe('create', () => {
     it('creates a reservation when every rule passes', () => {
-      const result = store.create(buildDraft());
+      const result = store.create(buildDraft(), NOW);
 
       expect(result.success).toBe(true);
       if (result.success) {
@@ -48,7 +51,7 @@ describe('ReservationStore', () => {
     });
 
     it('rejects an unknown space', () => {
-      const result = store.create(buildDraft({ spaceId: 999 }));
+      const result = store.create(buildDraft({ spaceId: 999 }), NOW);
 
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -56,8 +59,20 @@ describe('ReservationStore', () => {
       }
     });
 
+    it('rejects a reservation for a time slot that has already passed', () => {
+      const result = store.create(
+        buildDraft({ date: '2026-06-15', startTime: '09:00', endTime: '10:00' }),
+        new Date('2026-06-15T14:00:00')
+      );
+
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.errors.some((e) => e.rule === 'past-datetime')).toBe(true);
+      }
+    });
+
     it('rejects a reservation outside business hours', () => {
-      const result = store.create(buildDraft({ startTime: '07:00', endTime: '08:30' }));
+      const result = store.create(buildDraft({ startTime: '07:00', endTime: '08:30' }), NOW);
 
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -66,7 +81,7 @@ describe('ReservationStore', () => {
     });
 
     it('rejects a reservation shorter than 1 hour', () => {
-      const result = store.create(buildDraft({ startTime: '09:00', endTime: '09:30' }));
+      const result = store.create(buildDraft({ startTime: '09:00', endTime: '09:30' }), NOW);
 
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -75,7 +90,7 @@ describe('ReservationStore', () => {
     });
 
     it('rejects a reservation exceeding the space capacity', () => {
-      const result = store.create(buildDraft({ spaceId: 1, attendeesCount: 10 })); // Sala Aurora, capacidad 6
+      const result = store.create(buildDraft({ spaceId: 1, attendeesCount: 10 }), NOW); // Sala Aurora, capacidad 6
 
       expect(result.success).toBe(false);
       if (!result.success) {
@@ -86,7 +101,8 @@ describe('ReservationStore', () => {
     it('rejects a reservation that overlaps an existing confirmed one', () => {
       // La reserva #1 del mock ocupa Sala Aurora (id 1) de 10:00 a 12:00 el 2026-06-15
       const result = store.create(
-        buildDraft({ spaceId: 1, date: '2026-06-15', startTime: '11:00', endTime: '13:00', attendeesCount: 2 })
+        buildDraft({ spaceId: 1, date: '2026-06-15', startTime: '11:00', endTime: '13:00', attendeesCount: 2 }),
+        NOW
       );
 
       expect(result.success).toBe(false);
@@ -97,7 +113,8 @@ describe('ReservationStore', () => {
 
     it('accepts a reservation right after another one ends when it does not touch the boundary', () => {
       const result = store.create(
-        buildDraft({ spaceId: 1, date: '2026-06-15', startTime: '13:00', endTime: '14:00', attendeesCount: 2 })
+        buildDraft({ spaceId: 1, date: '2026-06-15', startTime: '13:00', endTime: '14:00', attendeesCount: 2 }),
+        NOW
       );
 
       expect(result.success).toBe(true);

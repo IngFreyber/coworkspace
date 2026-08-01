@@ -4,7 +4,13 @@ import { Reservation, ReservationDraft } from '../models/reservation.model';
 import { ReservationRulesService } from '../rules/reservation-rules.service';
 import { SpaceStore } from './space.store';
 
-export type ReservationRuleViolation = 'unknown-space' | 'business-hours' | 'duration' | 'capacity' | 'overbooking';
+export type ReservationRuleViolation =
+  | 'unknown-space'
+  | 'past-datetime'
+  | 'business-hours'
+  | 'duration'
+  | 'capacity'
+  | 'overbooking';
 
 export interface ReservationValidationError {
   rule: ReservationRuleViolation;
@@ -36,7 +42,7 @@ export class ReservationStore {
     );
   }
 
-  create(draft: ReservationDraft): CreateReservationResult {
+  create(draft: ReservationDraft, now: Date = new Date()): CreateReservationResult {
     const space = this.spaceStore.getById(draft.spaceId);
     if (!space) {
       return {
@@ -46,6 +52,13 @@ export class ReservationStore {
     }
 
     const errors: ReservationValidationError[] = [];
+
+    if (!this.rules.isInTheFuture(draft.date, draft.startTime, now)) {
+      errors.push({
+        rule: 'past-datetime',
+        message: 'No se puede reservar un horario que ya pasó.',
+      });
+    }
 
     if (!this.rules.isWithinBusinessHours(draft.startTime, draft.endTime)) {
       errors.push({
