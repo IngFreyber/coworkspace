@@ -35,19 +35,24 @@
       </div>
 
       <div class="mt-auto flex gap-2 pt-2">
-        <a
-          [routerLink]="['/reservations/new']"
-          [queryParams]="{ spaceId: space.id }"
-          class="flex-1 text-center text-sm font-medium rounded-md px-3 py-2 transition-colors"
-          [class]="
-            space.status === 'maintenance'
-              ? 'bg-slate-100 text-slate-400 pointer-events-none'
-              : 'bg-brand-600 text-white hover:bg-brand-700'
-          "
-          [attr.aria-disabled]="space.status === 'maintenance'"
-        >
-          Reservar
-        </a>
+        @if (space.status === 'maintenance') {
+          <button
+            type="button"
+            disabled
+            title="No disponible mientras el espacio está en mantenimiento"
+            class="flex-1 text-center text-sm font-medium rounded-md px-3 py-2 bg-slate-100 text-slate-400 cursor-not-allowed"
+          >
+            Reservar
+          </button>
+        } @else {
+          <a
+            [routerLink]="['/reservations/new']"
+            [queryParams]="{ spaceId: space.id }"
+            class="flex-1 text-center text-sm font-medium rounded-md px-3 py-2 bg-brand-600 text-white hover:bg-brand-700 transition-colors"
+          >
+            Reservar
+          </a>
+        }
         <a
           [routerLink]="['/calendar']"
           [queryParams]="{ spaceId: space.id }"

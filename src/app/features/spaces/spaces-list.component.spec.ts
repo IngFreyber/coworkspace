@@ -28,15 +28,19 @@ describe('SpacesListComponent', () => {
     expect(text).toContain('En mantenimiento');
   });
 
-  it('disables the "Reservar" action for a space under maintenance', () => {
+  it('renders "Reservar" as a disabled button for a space under maintenance', () => {
     const fixture = TestBed.createComponent(SpacesListComponent);
     fixture.detectChanges();
 
+    const disabledButtons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('button[disabled]')
+    );
+    expect(disabledButtons.some((b) => b.textContent?.trim() === 'Reservar')).toBe(true);
+
+    // Un espacio disponible sí debe navegar al formulario mediante un enlace real.
     const reserveLinks: HTMLAnchorElement[] = Array.from(fixture.nativeElement.querySelectorAll('a')).filter(
       (a: HTMLAnchorElement) => a.textContent?.trim() === 'Reservar'
     );
-    const disabledLink = reserveLinks.find((a) => a.getAttribute('aria-disabled') === 'true');
-
-    expect(disabledLink).toBeTruthy();
+    expect(reserveLinks.length).toBe(MOCK_SPACES.filter((s) => s.status !== 'maintenance').length);
   });
 });
