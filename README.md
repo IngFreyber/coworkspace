@@ -4,6 +4,9 @@ Frontend de una plataforma de reservas de espacios de coworking (salas de reunio
 compartidos, oficinas privadas y salas de conferencias). Construido como prueba técnica: no hay
 backend, todos los datos viven en memoria dentro de la aplicación.
 
+- **Demo en vivo:** https://coworkspace-ashy.vercel.app
+- **Repositorio:** https://github.com/IngFreyber/coworkspace
+
 ## Tecnologías
 
 - Angular 18 (standalone components, sin NgModules)
@@ -90,6 +93,10 @@ que el enunciado no dejaba 100% explícito:
 - Un espacio en estado "En mantenimiento" no se puede reservar (el botón queda deshabilitado en el
   listado y la opción no es seleccionable en el formulario); es una interpretación propia, no algo
   que pidiera el enunciado punto por punto, pero de otra forma ese estado no tendría ningún efecto.
+- **Regla adicional — no reservar un horario ya pasado:** ninguna de las RN-01 a RN-05 impide crear
+  una reserva para una fecha/hora que ya ocurrió. Se agregó `isInTheFuture()` con el mismo patrón que
+  las demás reglas (validador en el formulario + revalidación en `ReservationStore.create`), tras
+  detectar el hueco probando la app ya desplegada.
 
 ## Pruebas
 
@@ -107,3 +114,6 @@ npm run test:coverage
   en memoria (signals). Recargar la página reinicia los datos a su estado inicial.
 - El diseño es responsive: navegación con menú hamburguesa en mobile, y las tablas (calendario,
   listado de reservas) usan scroll horizontal en pantallas angostas en lugar de romper el layout.
+- La fecha "de hoy" se calcula con un helper propio (`todayIso()`) en vez de
+  `new Date().toISOString()`, porque este último formatea en UTC y puede devolver el día siguiente al
+  real cerca de la medianoche en husos horarios negativos (por ejemplo, Colombia).
