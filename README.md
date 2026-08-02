@@ -6,6 +6,7 @@ backend, todos los datos viven en memoria dentro de la aplicación.
 
 - **Demo en vivo:** https://coworkspace-ashy.vercel.app
 - **Repositorio:** https://github.com/IngFreyber/coworkspace
+- **Video funcionamiento aplicacion:** https://jam.dev/c/90849e9d-9636-4d37-9e97-7a7cd031c29f
 
 ## Tecnologías
 
